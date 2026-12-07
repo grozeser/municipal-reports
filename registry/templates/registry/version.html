@@ -1,0 +1,49 @@
+{% extends "registry/base.html" %}
+{% block title %}Версия {{ version.number }} · Реестр отчётов{% endblock %}
+{% block content %}
+<div class="heading">
+  <div>
+    {% include "registry/status.html" %}
+    <h1>{{ version.report.municipality }}</h1>
+    <p>{{ version.report.period|date:"F Y" }} · версия {{ version.number }}</p>
+  </div>
+  <a class="button" href="{% url 'upload' %}?municipality={{ version.report.municipality_id }}&amp;period={{ version.report.period|date:'Y-m' }}">Загрузить исправление</a>
+</div>
+<p class="file-meta">{{ version.filename }} · {{ version.author.get_username }} · {{ version.created_at|date:"d.m.Y H:i" }}</p>
+{% if version.issues %}
+<section class="panel">
+  <h2>Ошибки проверки</h2>
+  <div class="scroll"><table class="diagnostics">
+    <thead><tr><th scope="col">Ячейка</th><th scope="col">Описание</th></tr></thead>
+    <tbody>{% for issue in version.issues %}<tr>
+      <td>{% if issue.sheet %}{{ issue.sheet }}{% if issue.row %}<br>{% if issue.column %}{{ issue.column }}{{ issue.row }}{% else %}Строка {{ issue.row }}{% endif %}{% endif %}{% else %}Файл{% endif %}</td>
+      <td>{{ issue.message }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% if metrics %}
+<section class="panel">
+  <h2>Показатели версии</h2>
+  {% if previous %}<p class="comparison">Изменения относительно <a href="{% url 'version' previous.pk %}">версии {{ previous.number }}</a></p>{% endif %}
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Строка</th><th scope="col">Категория</th><th scope="col">Поступило</th><th scope="col">Решено</th></tr></thead>
+    <tbody>{% for metric in metrics %}<tr><td>{{ metric.excel_row }}</td><th scope="row">{{ metric.get_category_display }}</th><td>{{ metric.received }}{% if metric.received_change %}<span class="delta">({% if metric.received_change > 0 %}+{% endif %}{{ metric.received_change }})</span>{% endif %}</td><td>{{ metric.resolved }}{% if metric.resolved_change %}<span class="delta">({% if metric.resolved_change > 0 %}+{% endif %}{{ metric.resolved_change }})</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="panel">
+  <h2>Необычные показатели</h2>
+  {% if warnings is None %}<p>Для анализа пока недостаточно данных за прошлые месяцы.</p>
+  {% elif warnings %}
+  <p>Перепроверьте строки, отмеченные моделью Isolation Forest.</p>
+  <ul>{% for warning in warnings %}<li>Строка {{ warning.row }}, {{ warning.category }}. Поступило {{ warning.received }}. Медиана за последние 6 отчётных месяцев — {{ warning.typical }}. Оценка аномалии {{ warning.score }}.</li>{% endfor %}</ul>
+  {% else %}<p>Модель не отметила показателей для перепроверки.</p>{% endif %}
+</section>
+{% endif %}
+<section class="panel">
+  <h2>Версии этого отчёта</h2>
+  <ul class="versions">
+    {% for item in siblings %}<li><a href="{% url 'version' item.pk %}" {% if item.pk == version.pk %}aria-current="page"{% endif %}>Версия {{ item.number }} · {{ item.filename }}</a> {% include "registry/status.html" with version=item %}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "registry/base.html" %}
+{% block title %}Отчёты об обращениях · Городской реестр{% endblock %}
+{% block content %}
+<header class="heading overview-heading">
+  <div><h1>Обращения жителей</h1><p>Муниципальные отчёты и история загрузок</p></div>
+  <a class="button" href="{% url 'upload' %}{% if municipality or focus_period %}?{% if municipality %}municipality={{ municipality.pk }}&amp;{% endif %}{% if focus_period %}period={{ focus_period|date:'Y-m' }}{% endif %}{% endif %}">Загрузить Excel</a>
+</header>
+
+<form method="get" class="filter-bar" aria-label="Фильтры отчётов">
+  {% for field in filters %}
+    <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+  {% endfor %}
+  <div class="filter-actions"><button class="button secondary">Применить</button><a href="{% url 'registry' %}">Сбросить</a></div>
+</form>
+
+<section class="overview" aria-labelledby="totals">
+  <div class="section-head">
+    <div><h2 id="totals">Сводка{% if focus_period %} за {{ focus_period|date:"F Y"|lower }}{% endif %}</h2><p>{% if municipality %}{{ municipality }}{% else %}Все муниципалитеты{% endif %} · актуальные версии</p></div>
+    {% if focus %}<a class="button secondary" href="{% url 'export_csv' %}?period={{ focus_period|date:'Y-m' }}{% if municipality %}&amp;municipality={{ municipality.pk }}{% endif %}">Скачать CSV</a>{% endif %}
+  </div>
+  {% if focus %}
+  <dl class="metrics">
+    <div><dt>Поступило</dt><dd>{{ focus.received }}</dd></div>
+    <div><dt>Решено</dt><dd>{{ focus.resolved }}</dd></div>
+    <div><dt>Доля решённых</dt><dd>{% if resolution_rate is not None %}{{ resolution_rate }}<small> %</small>{% else %}—{% endif %}</dd></div>
+  </dl>
+  {% else %}<p class="no-data">За выбранный месяц принятых отчётов пока нет.</p>{% endif %}
+</section>
+
+<div class="dashboard">
+<section class="panel trend" aria-labelledby="trend">
+  <h2 id="trend">Динамика</h2>
+  {% if totals %}
+  <p>До шести последних месяцев с отчётами</p>
+  <ul class="legend"><li>Поступило</li><li>Решено</li></ul>
+  <ul class="trend-list">
+  {% for row in totals %}
+    <li><div class="trend-label"><time datetime="{{ row.version__report__period|date:'Y-m' }}">{{ row.version__report__period|date:"M Y" }}</time><span><span class="sr-only">Поступило </span>{{ row.received }} / <span class="sr-only">решено </span>{{ row.resolved }}</span></div>
+    <div class="track" aria-hidden="true"><div class="received" style="width: {{ row.received_width }}%"></div><div class="resolved" style="width: {{ row.resolved_width }}%"></div></div></li>
+  {% endfor %}
+  </ul>
+  {% else %}<p>Динамика появится после первой принятой загрузки.</p>{% endif %}
+</section>
+
+<section class="panel journal" aria-labelledby="history">
+  <div class="section-head"><div><h2 id="history">Журнал загрузок</h2><p>Всего записей: {{ page.paginator.count }}</p></div></div>
+  {% if history %}
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Отчёт</th><th scope="col">Файл и дата</th><th scope="col">Статус</th></tr></thead>
+    <tbody>{% for item in history %}
+    <tr>
+      <td><strong>{{ item.report.municipality }}</strong><br><small>{{ item.report.period|date:"F Y" }}</small></td>
+      <td><a href="{% url 'version' item.pk %}">{{ item.filename }}</a><br><small>v{{ item.number }} · {{ item.created_at|date:"d.m.Y H:i" }}</small></td>
+      <td>{% include "registry/status.html" with version=item %}</td>
+    </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label="Страницы журнала">
+    {% if page.has_previous %}<a href="?{% if history_query %}{{ history_query }}&amp;{% endif %}page={{ page.previous_page_number }}">Назад</a>{% endif %}
+    <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{% if history_query %}{{ history_query }}&amp;{% endif %}page={{ page.next_page_number }}">Далее</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}<p>По выбранным фильтрам загрузок нет.</p>{% endif %}
+</section>
+</div>
+{% endblock %}

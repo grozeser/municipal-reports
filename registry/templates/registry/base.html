@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Сводка и проверка муниципальных отчётов об обращениях жителей">
+  <link rel="icon" href="data:,">
+  <title>{% block title %}Городской реестр{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'registry/site.css' %}">
+</head>
+<body class="{% if user.is_authenticated %}workspace{% else %}guest{% endif %}">
+<a class="skip" href="#main">К содержанию</a>
+{% if user.is_authenticated %}
+<aside class="rail">
+  <a class="brand" href="{% url 'registry' %}"><span class="mark" aria-hidden="true"></span><span>Городской<br>реестр</span></a>
+  <nav aria-label="Основное меню">
+    <a href="{% url 'registry' %}"{% if request.resolver_match.url_name == 'registry' or request.resolver_match.url_name == 'version' %} aria-current="{% if request.resolver_match.url_name == 'registry' %}page{% else %}location{% endif %}"{% endif %}><span aria-hidden="true">▤</span> Отчёты</a>
+    <a href="{% url 'upload' %}"{% if request.resolver_match.url_name == 'upload' %} aria-current="page"{% endif %}><span aria-hidden="true">＋</span> Загрузка Excel</a>
+  </nav>
+  <div class="rail-user">
+    <span>{{ user.get_username }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Выйти</button></form>
+  </div>
+</aside>
+{% endif %}
+<main id="main" class="shell">
+  {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

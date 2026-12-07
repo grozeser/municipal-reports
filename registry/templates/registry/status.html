@@ -1,0 +1,3 @@
+{% if version.current %}<span class="badge green">Актуальная</span>
+{% elif version.accepted %}<span class="badge">Архивная</span>
+{% else %}<span class="badge red">С ошибками</span>{% endif %}

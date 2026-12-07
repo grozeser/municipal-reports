@@ -1,0 +1,26 @@
+{% extends "registry/base.html" %}
+{% block title %}Загрузка Excel · Городской реестр{% endblock %}
+{% block content %}
+<header class="heading"><div><h1>Загрузить отчёт</h1><p>Выберите муниципалитет и месяц, затем прикрепите Excel.</p></div></header>
+{% if body_too_large %}<p class="notice red" role="alert">Размер файла превышает 2 МБ.</p>{% endif %}
+<div class="columns">
+  <section class="panel" aria-labelledby="upload-form">
+    <h2 id="upload-form">Параметры отчёта</h2>
+    <form method="post" enctype="multipart/form-data" class="fields">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button">Проверить и отправить</button>
+    </form>
+  </section>
+  <aside class="panel guide">
+    <h2>Шаблон Excel</h2>
+    <p>Книга .xlsx до 2 МБ. На листе «Отчёт» укажите три категории и их значения.</p>
+    <p>Для демонстрации выберите Северный округ и ноябрь 2026 года.</p>
+    <ul class="examples">
+      <li><a href="{% url 'demo_file' '01_valid' %}">Исходный отчёт</a></li>
+      <li><a href="{% url 'demo_file' '02_with_errors' %}">Отчёт с ошибками</a></li>
+      <li><a href="{% url 'demo_file' '03_corrected' %}">Исправленный отчёт</a></li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

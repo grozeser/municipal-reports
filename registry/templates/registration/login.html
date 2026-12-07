@@ -1,0 +1,20 @@
+{% extends "registry/base.html" %}
+{% block title %}Вход · Городской реестр{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="login-intro">
+    <span class="mark" aria-hidden="true"></span>
+    <h1>Городской<br>реестр</h1>
+    <p>Ежемесячные отчёты об обращениях жителей</p>
+  </section>
+  <section class="login" aria-labelledby="login-title">
+    <h2 id="login-title">Вход в реестр</h2>
+    <form method="post" class="fields">
+      {% csrf_token %}
+      {{ form.as_p }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="button">Войти</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
